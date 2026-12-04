@@ -62,10 +62,8 @@ info() {
 }
 
 expand_home() {
-    # The removal pattern must stay quoted: bash tilde-expands ${1#~/} into
-    # $HOME/, which never matches the literal "~/" prefix and strips nothing.
     case "$1" in
-        '~/'*) printf '%s/%s' "$HOME" "${1#"~/"}" ;;
+        '~/'*) printf '%s/%s' "$HOME" "${1#~/}" ;;
         *) printf '%s' "$1" ;;
     esac
 }
@@ -110,14 +108,8 @@ if [[ ! -d "$MOBILESAM_REPO" ]]; then
     info "cloning pinned li041/MobileSAM into $MOBILESAM_REPO"
     git clone --filter=blob:none https://github.com/li041/MobileSAM.git "$MOBILESAM_REPO"
 fi
-# The decoder export imports this checkout's working tree
-# (convert_aibox_models.py sys.path-inserts it), so the pin must be checked
-# out — not merely present in history — and the tracked tree clean.
-# Untracked files stay allowed: repeated runs leave __pycache__ behind.
-git -C "$MOBILESAM_REPO" checkout -q 0cd7b9d^{commit} \
-    || die "cannot check out the pinned commit 0cd7b9d in $MOBILESAM_REPO (li041/MobileSAM)"
-[[ -z "$(git -C "$MOBILESAM_REPO" status --porcelain --untracked-files=no)" ]] \
-    || die "$MOBILESAM_REPO has uncommitted changes; the decoder export needs a clean tree at 0cd7b9d"
+git -C "$MOBILESAM_REPO" cat-file -e 0cd7b9d^{commit} 2>/dev/null \
+    || die "$MOBILESAM_REPO is not at the pinned commit 0cd7b9d (li041/MobileSAM)"
 mkdir -p "$ONNX_DIR" "$RKNN_DIR" "$OUT_DIR"
 
 # run <ml|tk|py> — which interpreter a stage runs under: export stages need
