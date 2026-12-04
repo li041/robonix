@@ -1,0 +1,737 @@
+#VRML_SIM R2023b utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/Floor.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/Parquetry.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/lights/protos/CeilingLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/apartment_structure/protos/Wall.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/Roughcast.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/MattePaint.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/apartment_structure/protos/Door.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/living_room_furniture/protos/Sofa.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/plants/protos/PottedTree.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/cabinet/protos/Cabinet.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/cabinet/protos/CabinetHandle.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/GlossyPaint.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/tables/protos/Table.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/VarnishedPine.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/computers/protos/Monitor.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/computers/protos/Keyboard.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/chairs/protos/OfficeChair.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/robots/pal_robotics/tiago_lite/protos/TiagoLite.proto"
+EXTERNPROTO "../protos/AstraRegistered.proto"
+
+# Central corridor running along X with three rooms on each side. Rooms are
+# 6 m x 4.5 m, the corridor is 18 m x 3 m; every room connects to the corridor
+# through a 1.2 m door opening (frame only, no leaf, so mapping and nav2 can
+# pass through). Coordinates to keep in mind for scene region annotation:
+# room interiors span x {-9..-3, -3..3, 3..9}, y {1.65..6.15} north and
+# {-6.15..-1.65} south; the corridor interior is x {-9..9}, y {-1.5..1.5}.
+WorldInfo {
+  info [
+    "Office building: central corridor with three rooms on each side."
+  ]
+  basicTimeStep 20
+}
+Viewpoint {
+  fieldOfView 0.5
+  orientation 0.819 0.573 0 0.962
+  position 14 -20 18
+  near 1
+}
+TexturedBackground {
+  texture "entrance_hall"
+  luminosity 0.5
+  skybox FALSE
+}
+Floor {
+  size 19 13.2
+  appearance Parquetry {
+    type "light strip"
+    textureTransform TextureTransform {
+      rotation 1.57
+      scale 0.4 0.4
+    }
+  }
+}
+# Corridor lights
+CeilingLight {
+  translation -6 0 2.5
+  name "ceiling_light_corridor_w"
+  bulbColor 0.913725 0.72549 0.431373
+  supportColor 0.533333 0.541176 0.521569
+  pointLightIntensity 3
+  castShadows FALSE
+}
+CeilingLight {
+  translation -2 0 2.5
+  name "ceiling_light_corridor_wm"
+  bulbColor 0.913725 0.72549 0.431373
+  supportColor 0.533333 0.541176 0.521569
+  pointLightIntensity 3
+  pointLightCastShadows TRUE
+  castShadows FALSE
+}
+CeilingLight {
+  translation 2 0 2.5
+  name "ceiling_light_corridor_em"
+  bulbColor 0.913725 0.72549 0.431373
+  supportColor 0.533333 0.541176 0.521569
+  pointLightIntensity 3
+  castShadows FALSE
+}
+CeilingLight {
+  translation 6 0 2.5
+  name "ceiling_light_corridor_e"
+  bulbColor 0.913725 0.72549 0.431373
+  supportColor 0.533333 0.541176 0.521569
+  pointLightIntensity 3
+  castShadows FALSE
+}
+# Room lights (B1, B2, B3 north; A1, A2, A3 south)
+CeilingLight {
+  translation -6 3.9 2.5
+  name "ceiling_light_b1"
+  bulbColor 0.913725 0.72549 0.431373
+  supportColor 0.533333 0.541176 0.521569
+  pointLightIntensity 3
+  castShadows FALSE
+}
+CeilingLight {
+  translation 0 3.9 2.5
+  name "ceiling_light_b2"
+  bulbColor 0.913725 0.72549 0.431373
+  supportColor 0.533333 0.541176 0.521569
+  pointLightIntensity 3
+  pointLightCastShadows TRUE
+  castShadows FALSE
+}
+CeilingLight {
+  translation 6 3.9 2.5
+  name "ceiling_light_b3"
+  bulbColor 0.913725 0.72549 0.431373
+  supportColor 0.533333 0.541176 0.521569
+  pointLightIntensity 3
+  castShadows FALSE
+}
+CeilingLight {
+  translation -6 -3.9 2.5
+  name "ceiling_light_a1"
+  bulbColor 0.913725 0.72549 0.431373
+  supportColor 0.533333 0.541176 0.521569
+  pointLightIntensity 3
+  castShadows FALSE
+}
+CeilingLight {
+  translation 0 -3.9 2.5
+  name "ceiling_light_a2"
+  bulbColor 0.913725 0.72549 0.431373
+  supportColor 0.533333 0.541176 0.521569
+  pointLightIntensity 3
+  pointLightCastShadows TRUE
+  castShadows FALSE
+}
+CeilingLight {
+  translation 6 -3.9 2.5
+  name "ceiling_light_a3"
+  bulbColor 0.913725 0.72549 0.431373
+  supportColor 0.533333 0.541176 0.521569
+  pointLightIntensity 3
+  castShadows FALSE
+}
+# Outer envelope
+Wall {
+  translation 0 -6.225 0
+  name "wall_outer_s"
+  size 18.3 0.15 2.5
+  appearance DEF OUTER_WALLS Roughcast {
+    textureTransform TextureTransform {
+      scale 3 3
+    }
+  }
+}
+Wall {
+  translation 0 6.225 0
+  name "wall_outer_n"
+  size 18.3 0.15 2.5
+  appearance USE OUTER_WALLS
+}
+Wall {
+  translation -9.075 0 0
+  name "wall_end_w"
+  size 0.15 12.6 2.5
+  appearance USE OUTER_WALLS
+}
+Wall {
+  translation 9.075 0 0
+  name "wall_end_e"
+  size 0.15 12.6 2.5
+  appearance USE OUTER_WALLS
+}
+# Corridor south wall (y = -1.575), door gaps at x = -6, 0, 6
+Wall {
+  translation -7.8 -1.575 0
+  name "wall_cs1"
+  size 2.4 0.15 2.5
+  appearance DEF INNER_WALLS Roughcast {
+    textureTransform TextureTransform {
+      scale 0.4 2.2
+    }
+  }
+}
+Wall {
+  translation -3 -1.575 0
+  name "wall_cs2"
+  size 4.8 0.15 2.5
+  appearance USE INNER_WALLS
+}
+Wall {
+  translation 3 -1.575 0
+  name "wall_cs3"
+  size 4.8 0.15 2.5
+  appearance USE INNER_WALLS
+}
+Wall {
+  translation 7.8 -1.575 0
+  name "wall_cs4"
+  size 2.4 0.15 2.5
+  appearance USE INNER_WALLS
+}
+# Corridor north wall (y = +1.575), door gaps at x = -6, 0, 6
+Wall {
+  translation -7.8 1.575 0
+  name "wall_cn1"
+  size 2.4 0.15 2.5
+  appearance USE INNER_WALLS
+}
+Wall {
+  translation -3 1.575 0
+  name "wall_cn2"
+  size 4.8 0.15 2.5
+  appearance USE INNER_WALLS
+}
+Wall {
+  translation 3 1.575 0
+  name "wall_cn3"
+  size 4.8 0.15 2.5
+  appearance USE INNER_WALLS
+}
+Wall {
+  translation 7.8 1.575 0
+  name "wall_cn4"
+  size 2.4 0.15 2.5
+  appearance USE INNER_WALLS
+}
+# Room dividers at x = -3 and x = +3
+Wall {
+  translation -3 -3.9 0
+  name "wall_div_s1"
+  size 0.15 4.5 2.5
+  appearance USE INNER_WALLS
+}
+Wall {
+  translation 3 -3.9 0
+  name "wall_div_s2"
+  size 0.15 4.5 2.5
+  appearance USE INNER_WALLS
+}
+Wall {
+  translation -3 3.9 0
+  name "wall_div_n1"
+  size 0.15 4.5 2.5
+  appearance USE INNER_WALLS
+}
+Wall {
+  translation 3 3.9 0
+  name "wall_div_n2"
+  size 0.15 4.5 2.5
+  appearance USE INNER_WALLS
+}
+# Door frames: 1.2 m openings, leafless (canBeOpen FALSE) so explore mapping
+# and nav2 pass straight through.
+Door {
+  translation -6 -1.575 0
+  rotation 0 0 1 1.5708
+  name "door_s1"
+  size 0.15 1.2 2.5
+  canBeOpen FALSE
+  doorHandle NULL
+  frameSize 0.05 0.05 0.01
+  frameAppearance DEF DOOR_FRAME MattePaint {
+    baseColor 0.133333 0.0666667 0
+  }
+}
+Door {
+  translation 0 -1.575 0
+  rotation 0 0 1 1.5708
+  name "door_s2"
+  size 0.15 1.2 2.5
+  canBeOpen FALSE
+  doorHandle NULL
+  frameSize 0.05 0.05 0.01
+  frameAppearance USE DOOR_FRAME
+}
+Door {
+  translation 6 -1.575 0
+  rotation 0 0 1 1.5708
+  name "door_s3"
+  size 0.15 1.2 2.5
+  canBeOpen FALSE
+  doorHandle NULL
+  frameSize 0.05 0.05 0.01
+  frameAppearance USE DOOR_FRAME
+}
+Door {
+  translation -6 1.575 0
+  rotation 0 0 1 1.5708
+  name "door_n1"
+  size 0.15 1.2 2.5
+  canBeOpen FALSE
+  doorHandle NULL
+  frameSize 0.05 0.05 0.01
+  frameAppearance USE DOOR_FRAME
+}
+Door {
+  translation 0 1.575 0
+  rotation 0 0 1 1.5708
+  name "door_n2"
+  size 0.15 1.2 2.5
+  canBeOpen FALSE
+  doorHandle NULL
+  frameSize 0.05 0.05 0.01
+  frameAppearance USE DOOR_FRAME
+}
+Door {
+  translation 6 1.575 0
+  rotation 0 0 1 1.5708
+  name "door_n3"
+  size 0.15 1.2 2.5
+  canBeOpen FALSE
+  doorHandle NULL
+  frameSize 0.05 0.05 0.01
+  frameAppearance USE DOOR_FRAME
+}
+# B1 — meeting room (north-west)
+Table {
+  translation -6 4.2 0
+  rotation 0 0 1 1.5708
+  name "table_b1"
+  size 1.2 2.4 0.74
+  feetSize 0.05 0.05
+  trayAppearance VarnishedPine {
+    textureTransform TextureTransform {
+      scale 10 10
+    }
+  }
+  legAppearance MattePaint {
+    baseColor 0.2 0.2 0.2
+  }
+}
+OfficeChair {
+  translation -6.7 4.9 0
+  rotation 0 0 1 3.14159
+  name "office_chair_b1_1"
+}
+OfficeChair {
+  translation -5.3 4.9 0
+  rotation 0 0 1 3.14159
+  name "office_chair_b1_2"
+}
+OfficeChair {
+  translation -6 3 0
+  name "office_chair_b1_3"
+}
+Cabinet {
+  translation -8.6 2.5 0
+  rotation 0 0 1 1.5708
+  name "cabinet_b1"
+  outerThickness 0.02
+  rowsHeights [
+    0.3, 0.4, 0.3, 0.3
+  ]
+  columnsWidths [
+    0.6
+  ]
+  layout [
+    "Drawer (1, 1, 1, 1, 3.5)"
+    "Shelf (1, 4, 1, 0)"
+    "Shelf (1, 3, 1, 0)"
+    "Shelf (1, 2, 1, 0)"
+    "Shelf (1, 1, 1, 1)"
+  ]
+  handle CabinetHandle {
+    handleColor 0.533333 0.541176 0.521569
+  }
+  primaryAppearance MattePaint {
+    baseColor 0.729412 0.741176 0.713725
+  }
+  secondaryAppearance GlossyPaint {
+    baseColor 0.643137 0 0
+  }
+}
+PottedTree {
+  translation -8.5 5.6 0
+  name "potted_tree_b1"
+}
+# B2 — open office (north-middle)
+Table {
+  translation -1.3 3.1 0
+  rotation 0 0 1 1.5708
+  name "table_b2_1"
+  size 1 1.6 0.74
+  feetSize 0.05 0.05
+  legAppearance MattePaint {
+    baseColor 0.2 0.2 0.2
+  }
+}
+Monitor {
+  translation -1.3 3.4 0.76
+  rotation 0 0 1 3.14159
+  name "monitor_b2_1"
+}
+Keyboard {
+  translation -1.3 3 0.74
+  rotation 0 0 1 3.14159
+  name "keyboard_b2_1"
+}
+OfficeChair {
+  translation -1.3 2.35 0
+  name "office_chair_b2_1"
+}
+Table {
+  translation 1.3 3.1 0
+  rotation 0 0 1 1.5708
+  name "table_b2_2"
+  size 1 1.6 0.74
+  feetSize 0.05 0.05
+  legAppearance MattePaint {
+    baseColor 0.2 0.2 0.2
+  }
+}
+Monitor {
+  translation 1.3 3.4 0.76
+  rotation 0 0 1 3.14159
+  name "monitor_b2_2"
+}
+Keyboard {
+  translation 1.3 3 0.74
+  rotation 0 0 1 3.14159
+  name "keyboard_b2_2"
+}
+OfficeChair {
+  translation 1.3 2.35 0
+  name "office_chair_b2_2"
+}
+Cabinet {
+  translation 1.8 5.85 0
+  rotation 0 0 1 3.14159
+  name "cabinet_b2"
+  outerThickness 0.02
+  rowsHeights [
+    0.1, 0.25
+  ]
+  columnsWidths [
+    0.5, 0.5
+  ]
+  layout [
+    "Drawer (2, 2, 1, 1, 1.5)"
+    "Drawer (1, 2, 1, 1, 1.5)"
+    "Shelf (1, 1, 0, 2)"
+    "Shelf (2, 2, 1, 0)"
+    "Shelf (1, 2, 1, 0)"
+    "Shelf (1, 1, 0, 1)"
+  ]
+  handle CabinetHandle {
+    handleColor 0.533333 0.541176 0.521569
+  }
+  primaryAppearance MattePaint {
+    baseColor 0.729412 0.741176 0.713725
+  }
+  secondaryAppearance GlossyPaint {
+    baseColor 0.643137 0 0
+  }
+}
+PottedTree {
+  translation -2.6 5.6 0
+  name "potted_tree_b2"
+}
+# B3 — break room (north-east)
+Sofa {
+  translation 8.3 3.9 0
+  rotation 0 0 1 -1.5708
+  name "sofa_b3"
+}
+Table {
+  translation 6.3 4.6 0
+  rotation 0 0 1 1.5708
+  name "table_b3"
+  size 0.8 0.8 0.74
+  feetSize 0.05 0.05
+  legAppearance MattePaint {
+    baseColor 0.2 0.2 0.2
+  }
+}
+Cabinet {
+  translation 4.2 5.85 0
+  rotation 0 0 1 3.14159
+  name "cabinet_b3"
+  outerThickness 0.02
+  rowsHeights [
+    0.1, 0.25
+  ]
+  columnsWidths [
+    0.5, 0.5
+  ]
+  layout [
+    "Drawer (2, 2, 1, 1, 1.5)"
+    "Drawer (1, 2, 1, 1, 1.5)"
+    "Shelf (1, 1, 0, 2)"
+    "Shelf (2, 2, 1, 0)"
+    "Shelf (1, 2, 1, 0)"
+    "Shelf (1, 1, 0, 1)"
+  ]
+  handle CabinetHandle {
+    handleColor 0.533333 0.541176 0.521569
+  }
+  primaryAppearance MattePaint {
+    baseColor 0.729412 0.741176 0.713725
+  }
+  secondaryAppearance MattePaint {
+    baseColor 0.666667 0.333333 0
+  }
+}
+PottedTree {
+  translation 8.5 5.6 0
+  name "potted_tree_b3_1"
+}
+PottedTree {
+  translation 4 5.7 0
+  name "potted_tree_b3_2"
+}
+# A1 — meeting room (south-west)
+Table {
+  translation -6 -3.9 0
+  rotation 0 0 1 1.5708
+  name "table_a1"
+  size 1.4 2.8 0.74
+  feetSize 0.05 0.05
+  trayAppearance VarnishedPine {
+    textureTransform TextureTransform {
+      scale 10 10
+    }
+  }
+  legAppearance MattePaint {
+    baseColor 0.2 0.2 0.2
+  }
+}
+OfficeChair {
+  translation -6.8 -3.1 0
+  rotation 0 0 1 3.14159
+  name "office_chair_a1_1"
+}
+OfficeChair {
+  translation -5.2 -3.1 0
+  rotation 0 0 1 3.14159
+  name "office_chair_a1_2"
+}
+OfficeChair {
+  translation -6.8 -4.7 0
+  name "office_chair_a1_3"
+}
+OfficeChair {
+  translation -5.2 -4.7 0
+  name "office_chair_a1_4"
+}
+Cabinet {
+  translation -8.6 -3.9 0
+  rotation 0 0 1 1.5708
+  name "cabinet_a1"
+  outerThickness 0.02
+  rowsHeights [
+    0.3, 0.4, 0.3, 0.3
+  ]
+  columnsWidths [
+    0.6
+  ]
+  layout [
+    "Drawer (1, 1, 1, 1, 3.5)"
+    "Shelf (1, 4, 1, 0)"
+    "Shelf (1, 3, 1, 0)"
+    "Shelf (1, 2, 1, 0)"
+    "Shelf (1, 1, 1, 1)"
+  ]
+  handle CabinetHandle {
+    handleColor 0.533333 0.541176 0.521569
+  }
+  primaryAppearance MattePaint {
+    baseColor 0.729412 0.741176 0.713725
+  }
+  secondaryAppearance GlossyPaint {
+    baseColor 0.643137 0 0
+  }
+}
+PottedTree {
+  translation -8.5 -5.6 0
+  name "potted_tree_a1"
+}
+# A2 — open office (south-middle)
+Table {
+  translation -1.3 -4.9 0
+  rotation 0 0 1 1.5708
+  name "table_a2_1"
+  size 1 1.6 0.74
+  feetSize 0.05 0.05
+  legAppearance MattePaint {
+    baseColor 0.2 0.2 0.2
+  }
+}
+Monitor {
+  translation -1.3 -5.2 0.76
+  name "monitor_a2_1"
+}
+Keyboard {
+  translation -1.3 -4.8 0.74
+  name "keyboard_a2_1"
+}
+OfficeChair {
+  translation -1.3 -4.1 0
+  rotation 0 0 1 3.14159
+  name "office_chair_a2_1"
+}
+Table {
+  translation 1.3 -4.9 0
+  rotation 0 0 1 1.5708
+  name "table_a2_2"
+  size 1 1.6 0.74
+  feetSize 0.05 0.05
+  legAppearance MattePaint {
+    baseColor 0.2 0.2 0.2
+  }
+}
+Monitor {
+  translation 1.3 -5.2 0.76
+  name "monitor_a2_2"
+}
+Keyboard {
+  translation 1.3 -4.8 0.74
+  name "keyboard_a2_2"
+}
+OfficeChair {
+  translation 1.3 -4.1 0
+  rotation 0 0 1 3.14159
+  name "office_chair_a2_2"
+}
+Cabinet {
+  translation 2.6 -5.85 0
+  name "cabinet_a2"
+  outerThickness 0.02
+  rowsHeights [
+    0.1, 0.25
+  ]
+  columnsWidths [
+    0.5, 0.5
+  ]
+  layout [
+    "Drawer (2, 2, 1, 1, 1.5)"
+    "Drawer (1, 2, 1, 1, 1.5)"
+    "Shelf (1, 1, 0, 2)"
+    "Shelf (2, 2, 1, 0)"
+    "Shelf (1, 2, 1, 0)"
+    "Shelf (1, 1, 0, 1)"
+  ]
+  handle CabinetHandle {
+    handleColor 0.533333 0.541176 0.521569
+  }
+  primaryAppearance MattePaint {
+    baseColor 0.729412 0.741176 0.713725
+  }
+  secondaryAppearance MattePaint {
+    baseColor 0.666667 0.333333 0
+  }
+}
+PottedTree {
+  translation -2.6 -5.6 0
+  name "potted_tree_a2"
+}
+# A3 — lounge (south-east)
+Sofa {
+  translation 8.3 -3.9 0
+  rotation 0 0 1 -1.5708
+  name "sofa_a3"
+}
+Table {
+  translation 6.6 -4.8 0
+  rotation 0 0 1 1.5708
+  name "table_a3"
+  size 0.8 0.8 0.74
+  feetSize 0.05 0.05
+  legAppearance MattePaint {
+    baseColor 0.2 0.2 0.2
+  }
+}
+Cabinet {
+  translation 4.4 -5.85 0
+  name "cabinet_a3"
+  outerThickness 0.02
+  rowsHeights [
+    0.1, 0.25
+  ]
+  columnsWidths [
+    0.5, 0.5
+  ]
+  layout [
+    "Drawer (2, 2, 1, 1, 1.5)"
+    "Drawer (1, 2, 1, 1, 1.5)"
+    "Shelf (1, 1, 0, 2)"
+    "Shelf (2, 2, 1, 0)"
+    "Shelf (1, 2, 1, 0)"
+    "Shelf (1, 1, 0, 1)"
+  ]
+  handle CabinetHandle {
+    handleColor 0.533333 0.541176 0.521569
+  }
+  primaryAppearance MattePaint {
+    baseColor 0.729412 0.741176 0.713725
+  }
+  secondaryAppearance MattePaint {
+    baseColor 0.666667 0.333333 0
+  }
+}
+PottedTree {
+  translation 8.5 -5.6 0
+  name "potted_tree_a3_1"
+}
+PottedTree {
+  translation 3.6 -5.7 0
+  name "potted_tree_a3_2"
+}
+# Corridor greenery at both ends
+PottedTree {
+  translation -8.5 1 0
+  name "potted_tree_corridor_w"
+}
+PottedTree {
+  translation 8.5 -1 0
+  name "potted_tree_corridor_e"
+}
+TiagoLite {
+  cameraSlot [
+    AstraRegistered {
+      translation -0.028 -0.035 -0.009
+      rotation 1 0 0 -1.5708
+    }
+  ]
+  translation -7.5 0 0.235361
+  name "my_robot"
+  controller "<extern>"
+  supervisor TRUE
+  lidarSlot [
+    Lidar {
+      name "hokuyo"
+      horizontalResolution 660
+      fieldOfView 3.14
+      numberOfLayers 1
+      maxRange 6
+    }
+  ]
+}
