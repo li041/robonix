@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import subprocess
 import threading
 import time
@@ -31,10 +32,13 @@ app = FastAPI(title="foundit-rbnx", version="0.1.0")
 # ── shared state ─────────────────────────────────────────────────────────────
 _lock = threading.Lock()
 _proc: subprocess.Popen | None = None
+_active_cfg: StartCfg | None = None   # the config the running pipeline was started with
 
 REPO = os.environ.get("FOUNDIT_REPO", os.path.expanduser("~/lixinhao_HDD/foundit"))
 PY = os.environ.get("FOUNDIT_PY", "/home/lixinhao/lixinhao_HDD/envs/foundit/bin/python")
-LOG = os.environ.get("FOUNDIT_LOG", os.path.expanduser("~/lixinhao_HDD/foundit_run.log"))
+# One log file per spawn (timestamped + latest symlink): interleaved appends
+# from stacked processes made single-file logs unreadable.
+RUNS_DIR = os.path.expanduser("~/lixinhao_HDD/foundit_runs")
 CWD = REPO
 
 
@@ -80,16 +84,30 @@ def _build_cmd(c: StartCfg) -> list:
 
 @app.post("/start")
 def start(c: StartCfg):
-    global _proc
+    global _proc, _active_cfg
     with _lock:
         if _alive():
             return {"ok": True, "already_running": True, "pid": _proc.pid}
+        _active_cfg = c
         env = dict(os.environ)
         env.update({"RMW_IMPLEMENTATION": "rmw_zenoh_cpp",
                     "HF_HUB_OFFLINE": "1",
                     "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
-        logf = open(LOG, "ab")
-        _proc = subprocess.Popen(_build_cmd(c), stdout=logf,
+        os.makedirs(RUNS_DIR, exist_ok=True)
+        logf_path = os.path.join(RUNS_DIR, f"run_{time.strftime('%H%M%S')}.log")
+        logf = open(logf_path, "ab")
+        try:
+            os.symlink(logf_path, os.path.join(RUNS_DIR, "latest.log"))
+        except OSError:
+            pass
+        # source the ROS env before exec: the spawned pipeline needs
+        # AMENT_PREFIX_PATH/LD_LIBRARY_PATH that no login shell set for us
+        env_setup = os.environ.get("FOUNDIT_ENV_SETUP",
+                                   "/opt/foundit-data/envs/foundit/setup.bash")
+        inner = " ".join(shlex.quote(a) for a in _build_cmd(c))
+        wrapped = ["bash", "-c",
+                   f"source {env_setup} > /dev/null && exec {inner}"]
+        _proc = subprocess.Popen(wrapped, stdout=logf,
                                  stderr=subprocess.STDOUT, env=env,
                                  cwd=CWD, start_new_session=True)
         return {"ok": True, "pid": _proc.pid}
@@ -116,8 +134,9 @@ def status():
     with _lock:
         running = _alive()
         tail = ""
-        if os.path.exists(LOG):
-            with open(LOG, "rb") as f:
+        latest = os.path.join(RUNS_DIR, "latest.log")
+        if os.path.exists(latest):
+            with open(latest, "rb") as f:
                 f.seek(0, os.SEEK_END)
                 size = f.tell()
                 f.seek(max(0, size - 4096))
@@ -150,7 +169,9 @@ def map_export(body: dict):
     if not out:
         out = os.path.join(CWD, f"map_export_{kind}_{int(time.time())}"
                            f"{'.pcd' if kind == 'points' else '.json' if kind == 'places' else '.txt'}")
-    export_dir = os.path.expanduser("~/lixinhao_HDD/foundit_export")
+    export_dir = (_active_cfg.map_export_dir if _active_cfg
+                  else os.path.expanduser("~/lixinhao_HDD/foundit_export"))
+    export_dir = os.path.expanduser(export_dir)
     os.makedirs(export_dir, exist_ok=True)
     with open(os.path.join(export_dir, "request.json"), "w") as f:
         json.dump({"kind": kind, "out": out}, f)
