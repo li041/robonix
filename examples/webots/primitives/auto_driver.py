@@ -34,6 +34,7 @@ class Driver(Node):
         self.yaw = None
         self.state = "forward"
         self.turn_until = 0.0
+        self.close_since = None   # wall-clock when front first went < 0.25
         self.prog_t0 = time.time()
         self.prog_p0 = None
         self.stuck_count = 0
@@ -101,7 +102,25 @@ class Driver(Node):
                 self.prog_t0 = now
 
         msg = Twist()
-        if self.state == "turn":
+        # reverse escape: nose pressed against an obstacle for too long —
+        # wheels spin, encoder odom "moves", but the body is pinned. Back out.
+        if front < 0.25:
+            if self.close_since is None:
+                self.close_since = now
+            elif now - self.close_since > 3.0:
+                self.state = "reverse"
+                self.turn_until = now + 1.6
+                self.close_since = None
+                self.prog_p0 = None
+        else:
+            self.close_since = None
+
+        if self.state == "reverse":
+            msg.linear.x = -0.15
+            if now > self.turn_until:
+                self.state = "turn"
+                self.turn_until = now + 2.0
+        elif self.state == "turn":
             msg.angular.z = TURN_SPEED
             if now > self.turn_until:
                 self.state = "forward"
