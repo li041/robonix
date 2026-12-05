@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MulanPSL-2.0
+"""FOUND-IT++ service endpoint — HTTP wrapper around the online stack.
+
+Platform-neutral service form of the foundit primitive (the robonix
+primitive driver wraps the same operations over MCP; this FastAPI app
+exposes them over plain HTTP so the pipeline can run on a GPU box —
+pku-rb — and be driven from anywhere, no Atlas required).
+
+  POST /start   {config overrides}  -> spawn main_ros2.py, return pid
+  POST /stop                          -> terminate the pipeline
+  GET  /status                        -> running/pid/submaps/viser url
+  POST /navigate_region {region}      -> M4: 501 until the region-goal
+                                         channel lands in main_ros2
+
+Run:  uvicorn server:app --host 0.0.0.0 --port 8012
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import threading
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+app = FastAPI(title="foundit-rbnx", version="0.1.0")
+
+# ── shared state ─────────────────────────────────────────────────────────────
+_lock = threading.Lock()
+_proc: subprocess.Popen | None = None
+
+REPO = os.environ.get("FOUNDIT_REPO", os.path.expanduser("~/lixinhao_HDD/foundit"))
+PY = os.environ.get("FOUNDIT_PY", "/home/lixinhao/lixinhao_HDD/envs/foundit/bin/python")
+LOG = os.environ.get("FOUNDIT_LOG", os.path.expanduser("~/lixinhao_HDD/foundit_run.log"))
+CWD = REPO
+
+
+class StartCfg(BaseModel):
+    """Instance config; mirrors the foundit primitive's config.spec keys."""
+    omega_checkpoint: str = os.path.expanduser(
+        "~/lixinhao_HDD/foundit-weights/vggt_omega_1b_256_text.pt")
+    image_topic: str = "/head_front_camera/rgb/image_raw"
+    submap_size: int = 8
+    lc_thres: float = 0.8
+    backbone: str = "omega"
+    vis_map: bool = True
+    places: bool = True
+    auto_explore: bool = True
+
+
+def _alive() -> bool:
+    return _proc is not None and _proc.poll() is None
+
+
+def _build_cmd(c: StartCfg) -> list:
+    cmd = [PY, f"{REPO}/main_ros2.py",
+           "--image_topic", c.image_topic,
+           "--use_odom_topic", "--odom_frame", "odom", "--base_frame", "base_link",
+           "--camera_from_base_yaml", f"{REPO}/camera_from_base.yaml",
+           "--lc_thres", str(c.lc_thres), "--submap_size", str(c.submap_size),
+           "--vis_map", "--use_smaller_pe_model"]
+    if c.backbone == "omega":
+        cmd += ["--use_omega", "--omega_checkpoint", c.omega_checkpoint,
+                "--omega_resolution", "256",
+                "--omega_seg", f"{REPO}/checkpoints/omega_256_7.pt",
+                "--omega_skip_alignment"]
+    if c.places:
+        cmd += ["--places", "--places_full"]
+    if c.auto_explore:
+        cmd += ["--auto_explore", "--odom_scale"]
+    return cmd
+
+
+@app.post("/start")
+def start(c: StartCfg):
+    global _proc
+    with _lock:
+        if _alive():
+            return {"ok": True, "already_running": True, "pid": _proc.pid}
+        env = dict(os.environ)
+        env.update({"RMW_IMPLEMENTATION": "rmw_zenoh_cpp",
+                    "HF_HUB_OFFLINE": "1",
+                    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
+        logf = open(LOG, "ab")
+        _proc = subprocess.Popen(_build_cmd(c), stdout=logf,
+                                 stderr=subprocess.STDOUT, env=env,
+                                 cwd=CWD, start_new_session=True)
+        return {"ok": True, "pid": _proc.pid}
+
+
+@app.post("/stop")
+def stop():
+    global _proc
+    with _lock:
+        if _proc is None:
+            return {"ok": True, "was_running": False}
+        _proc.terminate()
+        try:
+            _proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            _proc.kill()
+        pid = _proc.pid
+        _proc = None
+        return {"ok": True, "stopped_pid": pid}
+
+
+@app.get("/status")
+def status():
+    with _lock:
+        running = _alive()
+        tail = ""
+        if os.path.exists(LOG):
+            with open(LOG, "rb") as f:
+                f.seek(0, os.SEEK_END)
+                size = f.tell()
+                f.seek(max(0, size - 4096))
+                tail = f.read().decode(errors="replace")[-1200:]
+        return {"ok": True, "running": running,
+                "pid": _proc.pid if _proc else None,
+                "viser": "http://<this-host>:8080" if running else None,
+                "log_tail": tail}
+
+
+@app.post("/navigate_region")
+def navigate_region(body: dict):
+    if not _alive():
+        raise HTTPException(409, "pipeline not running")
+    # M4: needs the region-goal channel into main_ros2 (Dijkstra + follower).
+    raise HTTPException(501, "navigate_region lands with M4 — "
+                             "region-goal topic into main_ros2 pending")
