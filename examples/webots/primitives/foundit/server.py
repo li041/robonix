@@ -21,6 +21,7 @@ import json
 import os
 import subprocess
 import threading
+import time
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -48,6 +49,7 @@ class StartCfg(BaseModel):
     vis_map: bool = True
     places: bool = True
     auto_explore: bool = True
+    map_export_dir: str = os.path.expanduser("~/lixinhao_HDD/foundit_export")
 
 
 def _alive() -> bool:
@@ -70,6 +72,9 @@ def _build_cmd(c: StartCfg) -> list:
         cmd += ["--places", "--places_full"]
     if c.auto_explore:
         cmd += ["--auto_explore", "--odom_scale"]
+    if c.map_export_dir:
+        os.makedirs(c.map_export_dir, exist_ok=True)
+        cmd += ["--map_export_dir", c.map_export_dir]
     return cmd
 
 
@@ -130,3 +135,28 @@ def navigate_region(body: dict):
     # M4: needs the region-goal channel into main_ros2 (Dijkstra + follower).
     raise HTTPException(501, "navigate_region lands with M4 — "
                              "region-goal topic into main_ros2 pending")
+
+
+@app.post("/map/export")
+def map_export(body: dict):
+    """Dump the live map: {"kind": "points"|"places"|"poses"} -> local file.
+
+    File handshake with main_ros2's export watcher (see foundit/map_export.py).
+    Returns the exported file path on the service host.
+    """
+    kind, out = body.get("kind", ""), body.get("out", "")
+    if kind not in ("points", "places", "poses"):
+        raise HTTPException(400, "kind must be points|places|poses")
+    if not out:
+        out = os.path.join(CWD, f"map_export_{kind}_{int(time.time())}"
+                           f"{'.pcd' if kind == 'points' else '.json' if kind == 'places' else '.txt'}")
+    export_dir = os.path.expanduser("~/lixinhao_HDD/foundit_export")
+    os.makedirs(export_dir, exist_ok=True)
+    with open(os.path.join(export_dir, "request.json"), "w") as f:
+        json.dump({"kind": kind, "out": out}, f)
+    deadline = time.time() + 30
+    while time.time() < deadline:
+        if os.path.exists(out):
+            return {"ok": True, "kind": kind, "file": out}
+        time.sleep(0.5)
+    raise HTTPException(504, "export watcher did not respond in 30 s")
