@@ -92,6 +92,7 @@ def start(c: StartCfg):
         env = dict(os.environ)
         env.update({"RMW_IMPLEMENTATION": "rmw_zenoh_cpp",
                     "HF_HUB_OFFLINE": "1",
+                    "PYTHONUNBUFFERED": "1",
                     "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
         os.makedirs(RUNS_DIR, exist_ok=True)
         logf_path = os.path.join(RUNS_DIR, f"run_{time.strftime('%H%M%S')}.log")
