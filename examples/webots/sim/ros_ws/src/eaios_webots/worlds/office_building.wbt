@@ -249,68 +249,6 @@ Wall {
 }
 # Door frames: 1.2 m openings, leafless (canBeOpen FALSE) so explore mapping
 # and nav2 pass straight through.
-Door {
-  translation -6 -1.575 0
-  rotation 0 0 1 1.5708
-  name "door_s1"
-  size 0.15 1.2 2.5
-  canBeOpen FALSE
-  doorHandle NULL
-  frameSize 0.05 0.05 0.01
-  frameAppearance DEF DOOR_FRAME MattePaint {
-    baseColor 0.133333 0.0666667 0
-  }
-}
-Door {
-  translation 0 -1.575 0
-  rotation 0 0 1 1.5708
-  name "door_s2"
-  size 0.15 1.2 2.5
-  canBeOpen FALSE
-  doorHandle NULL
-  frameSize 0.05 0.05 0.01
-  frameAppearance USE DOOR_FRAME
-}
-Door {
-  translation 6 -1.575 0
-  rotation 0 0 1 1.5708
-  name "door_s3"
-  size 0.15 1.2 2.5
-  canBeOpen FALSE
-  doorHandle NULL
-  frameSize 0.05 0.05 0.01
-  frameAppearance USE DOOR_FRAME
-}
-Door {
-  translation -6 1.575 0
-  rotation 0 0 1 1.5708
-  name "door_n1"
-  size 0.15 1.2 2.5
-  canBeOpen FALSE
-  doorHandle NULL
-  frameSize 0.05 0.05 0.01
-  frameAppearance USE DOOR_FRAME
-}
-Door {
-  translation 0 1.575 0
-  rotation 0 0 1 1.5708
-  name "door_n2"
-  size 0.15 1.2 2.5
-  canBeOpen FALSE
-  doorHandle NULL
-  frameSize 0.05 0.05 0.01
-  frameAppearance USE DOOR_FRAME
-}
-Door {
-  translation 6 1.575 0
-  rotation 0 0 1 1.5708
-  name "door_n3"
-  size 0.15 1.2 2.5
-  canBeOpen FALSE
-  doorHandle NULL
-  frameSize 0.05 0.05 0.01
-  frameAppearance USE DOOR_FRAME
-}
 # B1 — meeting room (north-west)
 Table {
   translation -6 4.2 0
