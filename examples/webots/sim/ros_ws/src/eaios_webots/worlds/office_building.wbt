@@ -35,8 +35,8 @@ WorldInfo {
 }
 Viewpoint {
   fieldOfView 0.5
-  orientation 0.819 0.573 0 0.962
-  position 14 -20 18
+  orientation 0 0 1 0
+  position 4 0 60
   near 1
 }
 TexturedBackground {
