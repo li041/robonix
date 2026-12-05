@@ -50,6 +50,8 @@ class StartCfg(BaseModel):
     submap_size: int = 8
     lc_thres: float = 0.8
     backbone: str = "omega"
+    da_model: str = "depth-anything/DA3-LARGE-1.1"
+    da_seg: str = ""
     vis_map: bool = True
     places: bool = True
     auto_explore: bool = True
@@ -72,6 +74,10 @@ def _build_cmd(c: StartCfg) -> list:
                 "--omega_resolution", "256",
                 "--omega_seg", f"{REPO}/checkpoints/omega_256_7.pt",
                 "--omega_skip_alignment"]
+    if c.backbone == "da3":
+        cmd += ["--use_da", "--da_model", str(c.da_model)]
+        if c.da_seg:
+            cmd += ["--da_seg", str(c.da_seg)]
     if c.places:
         cmd += ["--places", "--places_full"]
     if c.auto_explore:
