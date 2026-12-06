@@ -106,8 +106,15 @@ class Driver(Node):
                 d = math.dist(self.pos, self.prog_p0)
                 if d < MIN_PROGRESS:
                     self.stuck_count += 1
-                    self.state = "turn"
-                    self.turn_until = now + 2.5
+                    if self.stuck_count >= 2:
+                        # two movement failures in a row: rotation alone
+                        # cannot escape (concave pocket) — force reverse
+                        self.state = "reverse"
+                        self.turn_until = now + 1.8
+                        self.close_since = None
+                    else:
+                        self.state = "turn"
+                        self.turn_until = now + 2.5
                 self.prog_p0 = self.pos
                 self.prog_t0 = now
 
