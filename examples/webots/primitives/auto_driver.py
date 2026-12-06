@@ -85,6 +85,16 @@ class Driver(Node):
         now = time.time()
         if self.scan is None or self.pos is None:
             return
+        # physics-ejection guard: wedging into geometry can fling the body
+        # far outside the building; stop and flag instead of mapping void
+        if abs(self.pos[0]) > 25 or abs(self.pos[1]) > 15:
+            self.cmd.publish(Twist())   # zero velocity
+            if self.state != "lost":
+                self.state = "lost"
+                self.get_logger().info(
+                    f"LOST: odom at ({self.pos[0]:.1f},{self.pos[1]:.1f}) — "
+                    "outside building bounds; robot stopped, sim reset needed")
+            return
         front, left, right = self.scan
 
         # movement-based stuck detection while commanded forward
