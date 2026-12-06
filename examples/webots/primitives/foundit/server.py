@@ -98,6 +98,8 @@ def start(c: StartCfg):
         env = dict(os.environ)
         env.update({"RMW_IMPLEMENTATION": "rmw_zenoh_cpp",
                     "HF_HUB_OFFLINE": "1",
+                    "HF_HOME": os.environ.get("FOUNDIT_HF_HOME",
+                                              os.path.expanduser("~/.cache/huggingface")),
                     "PYTHONUNBUFFERED": "1",
                     "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
         os.makedirs(RUNS_DIR, exist_ok=True)
