@@ -158,11 +158,35 @@ def status():
 
 @app.post("/navigate_region")
 def navigate_region(body: dict):
+    """Drive the robot to a named region via the file handshake with
+    main_ros2's navigate watcher (foundit/navigate.py)."""
+    region = str(body.get("region", "")).strip()
+    if not region:
+        raise HTTPException(400, "region required")
     if not _alive():
         raise HTTPException(409, "pipeline not running")
-    # M4: needs the region-goal channel into main_ros2 (Dijkstra + follower).
-    raise HTTPException(501, "navigate_region lands with M4 — "
-                             "region-goal topic into main_ros2 pending")
+    nav_dir = (_active_cfg.map_export_dir if _active_cfg
+               else os.path.expanduser("~/lixinhao_HDD/foundit_export"))
+    nav_dir = os.path.dirname(os.path.expanduser(nav_dir))
+    os.makedirs(nav_dir, exist_ok=True)
+    with open(os.path.join(nav_dir, "goal.json"), "w") as f:
+        json.dump({"region": region}, f)
+    status_path = os.path.join(nav_dir, "status.json")
+    deadline = time.time() + 20
+    state = "navigating"
+    while time.time() < deadline:
+        try:
+            with open(status_path) as f:
+                state = json.load(f).get("state", "navigating")
+        except Exception:  # noqa: BLE001
+            pass
+        if state in ("arrived", "failed", "no_region"):
+            break
+        time.sleep(1.0)
+    code = {"arrived": 200, "failed": 500, "no_region": 404}.get(state, 202)
+    if code != 200:
+        raise HTTPException(code, f"{state}: {region}")
+    return {"ok": True, "state": state, "region": region}
 
 
 @app.post("/map/export")
