@@ -10,8 +10,8 @@ pku-rb — and be driven from anywhere, no Atlas required).
   POST /start   {config overrides}  -> spawn main_ros2.py, return pid
   POST /stop                          -> terminate the pipeline
   GET  /status                        -> running/pid/submaps/viser url
-  POST /navigate_region {region}      -> M4: 501 until the region-goal
-                                         channel lands in main_ros2
+  POST /navigate_region {region}      -> region query + Dijkstra + follower
+                                         (file handshake with navigate.py)
 
 Run:  uvicorn server:app --host 0.0.0.0 --port 8012
 """
@@ -40,6 +40,8 @@ PY = os.environ.get("FOUNDIT_PY", "/home/lixinhao/lixinhao_HDD/envs/foundit/bin/
 # from stacked processes made single-file logs unreadable.
 RUNS_DIR = os.path.expanduser("~/lixinhao_HDD/foundit_runs")
 CWD = REPO
+DEFAULT_EXPORT_DIR = os.environ.get(
+    "FOUNDIT_EXPORT_DIR", os.path.expanduser("~/foundit_export"))
 
 
 class StartCfg(BaseModel):
@@ -55,7 +57,7 @@ class StartCfg(BaseModel):
     vis_map: bool = True
     places: bool = True
     auto_explore: bool = True
-    map_export_dir: str = os.path.expanduser("~/lixinhao_HDD/foundit_export")
+    map_export_dir: str = DEFAULT_EXPORT_DIR
 
 
 def _alive() -> bool:
@@ -103,19 +105,27 @@ def start(c: StartCfg):
                     "PYTHONUNBUFFERED": "1",
                     "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
         os.makedirs(RUNS_DIR, exist_ok=True)
-        logf_path = os.path.join(RUNS_DIR, f"run_{time.strftime('%H%M%S')}.log")
+        logf_path = os.path.join(RUNS_DIR, time.strftime("run_%Y%m%d_%H%M%S.log"))
         logf = open(logf_path, "ab")
+        latest = os.path.join(RUNS_DIR, "latest.log")
+        tmp_link = latest + ".tmp"
+        if os.path.islink(latest) or os.path.exists(latest):
+            try:
+                os.remove(latest)
+            except OSError:
+                pass
         try:
-            os.symlink(logf_path, os.path.join(RUNS_DIR, "latest.log"))
-        except OSError:
-            pass
+            os.symlink(logf_path, tmp_link)
+            os.replace(tmp_link, latest)
+        except OSError as e:
+            print(f"[foundit] latest.log update failed: {e}")
         # source the ROS env before exec: the spawned pipeline needs
         # AMENT_PREFIX_PATH/LD_LIBRARY_PATH that no login shell set for us
         env_setup = os.environ.get("FOUNDIT_ENV_SETUP",
                                    "/opt/foundit-data/envs/foundit/setup.bash")
         inner = " ".join(shlex.quote(a) for a in _build_cmd(c))
         wrapped = ["bash", "-c",
-                   f"source {env_setup} > /dev/null && exec {inner}"]
+                   f"source {shlex.quote(env_setup)} > /dev/null && exec {inner}"]
         _proc = subprocess.Popen(wrapped, stdout=logf,
                                  stderr=subprocess.STDOUT, env=env,
                                  cwd=CWD, start_new_session=True)
@@ -166,9 +176,14 @@ def navigate_region(body: dict):
     if not _alive():
         raise HTTPException(409, "pipeline not running")
     nav_dir = (_active_cfg.map_export_dir if _active_cfg
-               else os.path.expanduser("~/lixinhao_HDD/foundit_export"))
+               else DEFAULT_EXPORT_DIR)
     nav_dir = os.path.dirname(os.path.expanduser(nav_dir))
     os.makedirs(nav_dir, exist_ok=True)
+    status_path = os.path.join(nav_dir, "status.json")
+    try:
+        os.remove(status_path)   # stale terminal state must not answer this goal
+    except OSError:
+        pass
     with open(os.path.join(nav_dir, "goal.json"), "w") as f:
         json.dump({"region": region}, f)
     status_path = os.path.join(nav_dir, "status.json")
@@ -199,11 +214,14 @@ def map_export(body: dict):
     kind, out = body.get("kind", ""), body.get("out", "")
     if kind not in ("points", "places", "poses"):
         raise HTTPException(400, "kind must be points|places|poses")
+    if out and ("/" in out or ".." in out):
+        raise HTTPException(400, "out must be a bare filename")
     if not out:
-        out = os.path.join(CWD, f"map_export_{kind}_{int(time.time())}"
-                           f"{'.pcd' if kind == 'points' else '.json' if kind == 'places' else '.txt'}")
+        out = f"map_export_{kind}_{int(time.time())}{'.pcd' if kind == 'points' else '.json' if kind == 'places' else '.txt'}"
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "exports", os.path.basename(out))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     export_dir = (_active_cfg.map_export_dir if _active_cfg
-                  else os.path.expanduser("~/lixinhao_HDD/foundit_export"))
+                  else DEFAULT_EXPORT_DIR)
     export_dir = os.path.expanduser(export_dir)
     os.makedirs(export_dir, exist_ok=True)
     with open(os.path.join(export_dir, "request.json"), "w") as f:

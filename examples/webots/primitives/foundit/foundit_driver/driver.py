@@ -23,7 +23,7 @@ import os
 import subprocess
 import threading
 
-from robonix_api import Primitive, Ok, Err, Deferred
+from robonix_api import Primitive
 import std_msgs_mcp
 from std_msgs_mcp import Empty, String
 

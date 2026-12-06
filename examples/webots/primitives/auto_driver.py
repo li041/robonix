@@ -106,6 +106,8 @@ class Driver(Node):
                 d = math.dist(self.pos, self.prog_p0)
                 if d < MIN_PROGRESS:
                     self.stuck_count += 1
+                else:
+                    self.stuck_count = 0   # progress resets the consecutive count
                     if self.stuck_count >= 2:
                         # two movement failures in a row: rotation alone
                         # cannot escape (concave pocket) — force reverse
