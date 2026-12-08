@@ -1,0 +1,10 @@
+# Report FOUND-IT process state and its Robonix camera binding.
+[contract]
+id = "robonix/service/foundit/status"
+version = "1"
+kind = "service"
+idl = "common_interfaces/std_srvs/srv/Trigger.srv"
+description = "Report FOUND-IT mapping state and its bound RGB source."
+
+[mode]
+type = "rpc"

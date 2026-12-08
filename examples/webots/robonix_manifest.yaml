@@ -157,6 +157,19 @@ service:
     path: ${ROBONIX_SOURCE_PATH}/services/voiceprint
     config: {}
 
+  # FOUND-IT binds the RGB stream through Atlas and can navigate its own
+  # ground-tile frontier graph with the native waypoint follower.
+  - name: foundit
+    path: ./services/foundit
+    config:
+      camera_provider_id: tiago_camera
+      auto_explore: true
+      run_os: true
+      region_query: meeting room
+      # The live 49 Hz simulator produces sub-pixel flow per frame while moving
+      # at Webots speeds. Let the existing 0.5 s keyframe throttle control rate.
+      min_disparity: 1.0
+
   # Mapping publishes the occupancy, point cloud, pose, and map-management
   # contracts consumed by Navigation and Scene.
   - name: mapping

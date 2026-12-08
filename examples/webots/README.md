@@ -1,8 +1,7 @@
 # Webots Tiago example
 
-End-to-end demo: Webots Tiago sim + per-device robonix driver packages
-+ Nav2 service + agent loop. Goal: bring it up and control the robot
-from `rbnx chat`.
+End-to-end demo: Webots Tiago sim, Robonix primitive providers, navigation
+services, and an agent loop controlled from `rbnx chat`.
 
 ## Layout
 
@@ -22,7 +21,8 @@ examples/webots/
 │   ├── tiago_health/          nominal simulated battery/wheel/sensor health
 │   └── audio_driver/          (separate, mic/spkr — old schema, not deployed yet)
 ├── services/
-│   └── tiago_nav2/            Nav2 launch + ActionClient wrapper
+│   ├── foundit/               online RGB mapping + ground-tile navigation
+│   └── simple_nav/            lightweight navigation service
 └── robonix_manifest.yaml      Top-level deploy manifest.
 ```
 

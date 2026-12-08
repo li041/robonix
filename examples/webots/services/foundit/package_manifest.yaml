@@ -1,0 +1,32 @@
+# FOUND-IT++ service — online VGGT-Omega/DA3 mapping + ground-tile navigation.
+#
+# Wraps the FOUND-IT++ online stack (main_ros2.py: VGGT-Omega/DA3 SLAM,
+# viser visualization, places graph, region navigation) as a robonix
+# service. Runs on the host with the FOUND-IT environment and GPU. It resolves
+# the RGB endpoint from the configured Robonix camera provider through Atlas.
+#
+# Owns `service/foundit/*`:
+#   service/foundit/status            rpc (MCP, process and camera binding)
+#   service/foundit/mapping           rpc (MCP, start or stop mapping/navigation)
+#   service/foundit/navigate_region   rpc (MCP, query a configured room and navigate)
+manifestVersion: 1
+
+package:
+  name: robonix.service.foundit
+  version: 0.1.0
+  vendor: wheatfox <wheatfox17@icloud.com>
+  description: FOUND-IT++ mapping and ground-tile frontier navigation service.
+  license: MulanPSL-2.0
+
+build: bash scripts/build.sh
+start: bash scripts/start.sh
+
+stop: "true"
+
+capabilities:
+  - name: robonix/service/foundit/status
+    transport: mcp
+  - name: robonix/service/foundit/mapping
+    transport: mcp
+  - name: robonix/service/foundit/navigate_region
+    transport: mcp

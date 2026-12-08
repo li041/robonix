@@ -1,0 +1,10 @@
+# Start or stop FOUND-IT mapping and its ground-tile frontier navigation.
+[contract]
+id = "robonix/service/foundit/mapping"
+version = "1"
+kind = "service"
+idl = "common_interfaces/std_srvs/srv/SetBool.srv"
+description = "Start or stop FOUND-IT online mapping and frontier navigation."
+
+[mode]
+type = "rpc"

@@ -1,0 +1,10 @@
+# Navigate to the configured named region (room query + path follow).
+[contract]
+id = "robonix/service/foundit/navigate_region"
+version = "1"
+kind = "service"
+idl = "common_interfaces/std_srvs/srv/Trigger.srv"
+description = "Run the CLIP room query for the configured region and drive the waypoint follower to it."
+
+[mode]
+type = "rpc"
