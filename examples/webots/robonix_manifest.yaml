@@ -106,15 +106,9 @@ primitive:
       battery_percent: 82.0
       voltage: 24.8
       remaining_s: 10800
-  # ── audio mic/speaker source ─────────────────────────────────────────────
-  # Local ALSA provider. It remains available for robot-local audio.
-  - name: audio_driver
-    url: https://github.com/syswonder/primitive-audio-driver-rbnx
-    branch: main
-    config: {}
   # Reverse bridge for a robonix-client audio route. It advertises its
   # endpoint through Atlas and waits for the client to connect, so neither
-  # this manifest nor Liaison stores a client IP.
+  # this manifest nor Liaison stores a client IP or requires a local ALSA device.
   - name: audio_client_bridge
     url: https://github.com/syswonder/primitive-audio-client-bridge-rbnx
     branch: main
@@ -150,7 +144,7 @@ service:
       speech_backend: ${SPEECH_BACKEND}
       disable_whisper: true
       tts_voice: zh-CN-XiaoxiaoNeural
-      default_speaker_provider_id: audio_driver
+      default_speaker_provider_id: audio_client_bridge
       tencent_asr_appid: ${TENCENT_ASR_APPID}
       tencent_tts_voice_type: 502003
 
