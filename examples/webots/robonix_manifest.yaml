@@ -200,8 +200,7 @@ service:
   # mapping (its /map provider); on_init returns Deferred until mapping is
   # up, so order is a convenience, not a hard requirement.
   - name: nav2
-    url: https://github.com/syswonder/service-navigation-rbnx
-    branch: main
+    path: ../../services/navigation
     config:
       params_file: config/nav2_params.yaml
       bt_xml_file: config/navigate_to_pose.xml

@@ -207,7 +207,10 @@ local_costmap:
           raytrace_max_range: 3.0
           raytrace_min_range: 0.0
           obstacle_max_range: 2.5
-          obstacle_min_range: 0.0
+          # Ignore laser returns inside the TIAGo base radius. The Webots
+          # Hokuyo is mounted within the footprint and otherwise marks the
+          # robot's own chassis as a lethal obstacle.
+          obstacle_min_range: 0.30
       depth_layer:
         # The head camera's depth, for what the lidar's plane misses: table tops,
         # shelves, anything overhanging the floor. Heights are in the map frame,
@@ -293,7 +296,7 @@ global_costmap:
           raytrace_max_range: 3.0
           raytrace_min_range: 0.0
           obstacle_max_range: 2.5
-          obstacle_min_range: 0.0
+          obstacle_min_range: 0.30
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True

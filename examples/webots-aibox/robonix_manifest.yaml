@@ -101,8 +101,7 @@ service:
   # Nav2 wraps the standard navigation stack; listed after mapping (its
   # /map provider); on_init returns Deferred until mapping is up.
   - name: nav2
-    url: https://github.com/syswonder/service-navigation-rbnx
-    branch: main
+    path: ../../services/navigation
     manifest: package_manifest.jetson-native.yaml
     config:
       # Deployment-owned Nav2 parameters (config/nav2_params.yaml) — a copy
